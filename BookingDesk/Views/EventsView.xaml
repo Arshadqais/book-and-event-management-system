@@ -1,0 +1,90 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="BookingDesk.Views.EventsView">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="14"/>
+            <ColumnDefinition Width="276"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,12">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Refresh" Command="{Binding ReloadCommand}"/>
+                <TextBlock Text="Events" Style="{StaticResource Heading}"/>
+            </DockPanel>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top"/>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button Content="New" Command="{Binding NewCommand}" Margin="0,0,7,5"/>
+                    <Button Content="Edit selected" Command="{Binding EditCommand}" Margin="0,0,7,5"/>
+                    <Button Content="Delete selected" Command="{Binding DeleteCommand}" Margin="0,0,7,5"/>
+                    <Button Content="Book room" Command="{Binding BookRoomCommand}" Margin="0,0,7,5"/>
+                </WrapPanel>
+                <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Event" Binding="{Binding Title}" Width="*"/>
+                        <DataGridTextColumn Header="Date" Binding="{Binding EventDate, StringFormat=d}" Width="100"/>
+                        <DataGridTextColumn Header="Start" Binding="{Binding StartTime, StringFormat='hh\:mm'}" Width="64"/>
+                        <DataGridTextColumn Header="End" Binding="{Binding EndTime, StringFormat='hh\:mm'}" Width="64"/>
+                        <DataGridTextColumn Header="Guests" Binding="{Binding ExpectedGuests}" Width="64"/>
+                        <DataGridTextColumn Header="Organizer" Binding="{Binding OrganizerName}" Width="125"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <TextBlock Text="{Binding EditorTitle}" Style="{StaticResource PanelTitle}"/>
+                    <TextBlock Style="{StaticResource Notice}"/>
+                    <StackPanel>
+                        <Label Content="Event title" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Eventtitle}"/>
+                        <TextBox x:Name="Eventtitle" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <Label Content="Organizer name" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Organizername}"/>
+                        <TextBox x:Name="Organizername" Text="{Binding OrganizerName, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <Label Content="Organizer contact" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Organizercontact}"/>
+                        <TextBox x:Name="Organizercontact" Text="{Binding OrganizerContact, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <Label Content="Date" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Date}"/>
+                        <DatePicker x:Name="Date" SelectedDate="{Binding EventDate}"/>
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Label Content="Start (HH:mm)" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=StartHHmm}"/>
+                            <TextBox x:Name="StartHHmm" Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <Grid Grid.Column="2">
+                            <StackPanel>
+                                <Label Content="End (HH:mm)" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=EndHHmm}"/>
+                                <TextBox x:Name="EndHHmm" Text="{Binding EndTime, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                    <StackPanel>
+                        <Label Content="Expected guests" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Expectedguests}"/>
+                        <TextBox x:Name="Expectedguests" Text="{Binding Guests, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <Label Content="Description" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Description}"/>
+                        <TextBox x:Name="Description" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="110" VerticalScrollBarVisibility="Auto"/>
+                    </StackPanel>
+                    <Button Content="Save event" Command="{Binding SaveCommand}" Margin="0,0,7,5" Style="{StaticResource Primary}"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

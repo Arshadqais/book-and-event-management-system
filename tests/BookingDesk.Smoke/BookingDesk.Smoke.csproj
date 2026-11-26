@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../BookingDesk/Models/*.cs" Link="Models/%(Filename)%(Extension)" />
+    <Compile Include="../../BookingDesk/Data/*.cs" Link="Data/%(Filename)%(Extension)" />
+    <Compile Include="../../BookingDesk/Services/BookingRules.cs" Link="Services/BookingRules.cs" />
+    <Compile Include="../../BookingDesk/Services/BookingStore.cs" Link="Services/BookingStore.cs" />
+    <Compile Include="../../BookingDesk/Services/IUserDialogs.cs" Link="Services/IUserDialogs.cs" />
+    <Compile Include="../../BookingDesk/ViewModels/*.cs" Link="ViewModels/%(Filename)%(Extension)" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.28" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,82 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="BookingDesk.Views.RoomsView">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="14"/>
+            <ColumnDefinition Width="276"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,12">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Refresh" Command="{Binding ReloadCommand}"/>
+                <TextBlock Text="Rooms" Style="{StaticResource Heading}"/>
+            </DockPanel>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top">
+                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="148" Margin="0,0,7,8" AutomationProperties.Name="Search rooms" ToolTip="Search room number or name"/>
+                    <ComboBox ItemsSource="{Binding TypeFilters}" SelectedItem="{Binding TypeFilter}" Width="110" Margin="0,0,7,8" AutomationProperties.Name="Room type filter"/>
+                    <ComboBox ItemsSource="{Binding AvailabilityFilters}" SelectedItem="{Binding AvailabilityFilter}" Width="124" AutomationProperties.Name="Room availability filter"/>
+                </WrapPanel>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button Content="New" Command="{Binding NewCommand}" Margin="0,0,7,5"/>
+                    <Button Content="Edit selected" Command="{Binding EditCommand}" Margin="0,0,7,5"/>
+                    <Button Content="Delete selected" Command="{Binding DeleteCommand}" Margin="0,0,7,5"/>
+                </WrapPanel>
+                <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Number" Binding="{Binding RoomNumber}" Width="75"/>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="100"/>
+                        <DataGridTextColumn Header="Capacity" Binding="{Binding Capacity}" Width="76"/>
+                        <DataGridTextColumn Header="Hourly rate" Binding="{Binding HourlyRate, StringFormat=N2}" Width="90"/>
+                        <DataGridTemplateColumn Header="Availability" Width="105" CellTemplate="{StaticResource AvailabilityBadge}" SortMemberPath="IsAvailable"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <TextBlock Text="{Binding EditorTitle}" Style="{StaticResource PanelTitle}"/>
+                    <TextBlock Style="{StaticResource Notice}"/>
+                    <StackPanel>
+                        <Label Content="Room number" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Roomnumber}"/>
+                        <TextBox x:Name="Roomnumber" Text="{Binding RoomNumber, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <Label Content="Room name" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Roomname}"/>
+                        <TextBox x:Name="Roomname" Text="{Binding RoomName, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <Label Content="Room type" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Roomtype}"/>
+                        <ComboBox x:Name="Roomtype" ItemsSource="{Binding RoomTypes}" SelectedItem="{Binding RoomType}"/>
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Label Content="Capacity" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Capacity}"/>
+                            <TextBox x:Name="Capacity" Text="{Binding Capacity, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <Grid Grid.Column="2">
+                            <StackPanel>
+                                <Label Content="Hourly rate" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Hourlyrate}"/>
+                                <TextBox x:Name="Hourlyrate" Text="{Binding HourlyRate, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                    <CheckBox Content="Available for booking" IsChecked="{Binding IsAvailable}" Margin="0,0,0,13"/>
+                    <Button Content="Save room" Command="{Binding SaveCommand}" Margin="0,0,7,5" Style="{StaticResource Primary}"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

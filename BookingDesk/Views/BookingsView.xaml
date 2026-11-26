@@ -1,0 +1,103 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="BookingDesk.Views.BookingsView">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="14"/>
+            <ColumnDefinition Width="276"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,12">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Refresh" Command="{Binding ReloadCommand}"/>
+                <TextBlock Text="Bookings" Style="{StaticResource Heading}"/>
+            </DockPanel>
+        </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top">
+                    <ComboBox ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" Width="118" Margin="0,0,7,8" AutomationProperties.Name="Booking status filter"/>
+                    <DatePicker SelectedDate="{Binding DateFilter}" Width="125" Margin="0,0,7,8" AutomationProperties.Name="Booking date filter"/>
+                    <Button Content="Clear date" Command="{Binding ClearDateCommand}" Margin="0,0,7,5"/>
+                </WrapPanel>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button Content="New" Command="{Binding NewCommand}" Margin="0,0,7,5"/>
+                    <Button Content="Edit selected" Command="{Binding EditCommand}" Margin="0,0,7,5"/>
+                    <Button Content="Confirm" Command="{Binding ChangeStatusCommand}" Margin="0,0,7,5" CommandParameter="Confirmed"/>
+                    <Button Content="Cancel" Command="{Binding ChangeStatusCommand}" Margin="0,0,7,5" CommandParameter="Cancelled"/>
+                    <Button Content="Complete" Command="{Binding ChangeStatusCommand}" Margin="0,0,7,5" CommandParameter="Completed"/>
+                </WrapPanel>
+                <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Customer" Binding="{Binding CustomerName}" Width="*"/>
+                        <DataGridTextColumn Header="Room" Binding="{Binding Room.RoomNumber}" Width="65"/>
+                        <DataGridTextColumn Header="Date" Binding="{Binding BookingDate, StringFormat=d}" Width="100"/>
+                        <DataGridTextColumn Header="Start" Binding="{Binding StartTime, StringFormat='hh\:mm'}" Width="64"/>
+                        <DataGridTextColumn Header="End" Binding="{Binding EndTime, StringFormat='hh\:mm'}" Width="64"/>
+                        <DataGridTemplateColumn Header="Status" Width="105" CellTemplate="{StaticResource StatusBadge}" SortMemberPath="Status"/>
+                        <DataGridTextColumn Header="Event" Binding="{Binding Event.Title}" Width="130"/>
+                        <DataGridTextColumn Header="Total" Binding="{Binding TotalAmount, StringFormat=N2}" Width="85"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <TextBlock Text="{Binding EditorTitle}" Style="{StaticResource PanelTitle}"/>
+                    <TextBlock Style="{StaticResource Notice}"/>
+                    <StackPanel>
+                        <Label Content="Room" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Room}"/>
+                        <ComboBox x:Name="Room" ItemsSource="{Binding Rooms}" SelectedItem="{Binding SelectedRoom}" DisplayMemberPath="DisplayName"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <Label Content="Linked event" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Linkedevent}"/>
+                        <ComboBox x:Name="Linkedevent" ItemsSource="{Binding Events}" SelectedItem="{Binding SelectedEvent}" DisplayMemberPath="Label"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <Label Content="Customer name" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Customername}"/>
+                        <TextBox x:Name="Customername" Text="{Binding CustomerName, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <Label Content="Customer phone" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Customerphone}"/>
+                        <TextBox x:Name="Customerphone" Text="{Binding CustomerPhone, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <Label Content="Booking date" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Bookingdate}"/>
+                        <DatePicker x:Name="Bookingdate" SelectedDate="{Binding BookingDate}"/>
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Label Content="Start (HH:mm)" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=StartHHmm}"/>
+                            <TextBox x:Name="StartHHmm" Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <Grid Grid.Column="2">
+                            <StackPanel>
+                                <Label Content="End (HH:mm)" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=EndHHmm}"/>
+                                <TextBox x:Name="EndHHmm" Text="{Binding EndTime, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                    <StackPanel>
+                        <Label Content="Status" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Status}"/>
+                        <ComboBox x:Name="Status" ItemsSource="{Binding Statuses}" SelectedItem="{Binding Status}"/>
+                    </StackPanel>
+                    <Border Background="{StaticResource Tint}" Padding="9,7" CornerRadius="5" Margin="0,0,0,10">
+                        <DockPanel>
+                            <TextBlock Text="Total" FontWeight="SemiBold"/>
+                            <TextBlock HorizontalAlignment="Right" Text="{Binding TotalAmount, StringFormat=N2, TargetNullValue=—}"/>
+                        </DockPanel>
+                    </Border>
+                    <Button Content="Save booking" Command="{Binding SaveCommand}" Margin="0,0,7,5" Style="{StaticResource Primary}"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>
