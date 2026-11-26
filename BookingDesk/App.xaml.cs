@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using BookingDesk.Services;
 using BookingDesk.ViewModels;
+using BookingDesk.Views;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,10 +18,30 @@ public partial class App : Application
         {
             var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BookingDesk");
             Directory.CreateDirectory(directory);
-            var store = new BookingStore(Path.Combine(directory, "booking_system.db"));
-            store.Initialize();
-            MainWindow = new MainWindow { DataContext = new MainViewModel(store, new WindowsDialogs()) };
-            MainWindow.Show();
+            var path = Path.Combine(directory, "booking_system.db");
+            new BookingStore(path, UserRole.Admin).Initialize();
+            var accounts = new AccountStore(path);
+            while (true)
+            {
+                var login = new LoginWindow(accounts);
+                MainWindow = login;
+                if (login.ShowDialog() != true || login.Session is not { } session)
+                    break;
+
+                var store = new BookingStore(path, session.Role);
+                var window = new MainWindow();
+                var signOut = false;
+                window.DataContext = new MainViewModel(store, new WindowsDialogs(), session, () =>
+                {
+                    signOut = true;
+                    window.Close();
+                });
+                MainWindow = window;
+                window.ShowDialog();
+                if (!signOut)
+                    break;
+            }
+            Shutdown();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException or DbUpdateException)
         {

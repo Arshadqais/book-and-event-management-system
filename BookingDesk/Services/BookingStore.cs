@@ -9,8 +9,11 @@ public sealed class BookingStore
 {
     private readonly DbContextOptions<AppDbContext> options;
 
-    public BookingStore(string databasePath)
+    public bool IsAdmin { get; }
+
+    public BookingStore(string databasePath, UserRole role)
     {
+        IsAdmin = role == UserRole.Admin;
         var connection = new SqliteConnectionStringBuilder { DataSource = databasePath, ForeignKeys = true };
         options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection.ToString()).Options;
     }
@@ -79,6 +82,7 @@ public sealed class BookingStore
 
     public void SaveRoom(Room room)
     {
+        RequireAdmin();
         room.RoomNumber = Required(room.RoomNumber, "Room number");
         room.Name = Required(room.Name, "Room name");
         if (!BookingRules.RoomTypes.Contains(room.Type) || room.Capacity <= 0 ||
@@ -96,6 +100,7 @@ public sealed class BookingStore
 
     public void DeleteRoom(int id)
     {
+        RequireAdmin();
         using var db = Open();
         using var transaction = db.Database.BeginTransaction();
         var room = db.Rooms.Find(id) ?? throw new BookingException("The room no longer exists.");
@@ -108,6 +113,7 @@ public sealed class BookingStore
 
     public void SaveEvent(Event item)
     {
+        RequireAdmin();
         item.Title = Required(item.Title, "Event title");
         item.OrganizerName = Required(item.OrganizerName, "Organizer name");
         item.OrganizerContact = Required(item.OrganizerContact, "Organizer contact");
@@ -121,6 +127,7 @@ public sealed class BookingStore
 
     public void DeleteEvent(int id)
     {
+        RequireAdmin();
         using var db = Open();
         var item = db.Events.Find(id) ?? throw new BookingException("The event no longer exists.");
         db.Remove(item);
@@ -129,6 +136,8 @@ public sealed class BookingStore
 
     public void SaveBooking(Booking item)
     {
+        if (!IsAdmin && (item.Id != 0 || item.Status != BookingRules.Pending))
+            throw new BookingException("Employees can create pending bookings. An admin can edit or change their status.");
         item.CustomerName = Required(item.CustomerName, "Customer name");
         item.CustomerPhone = Required(item.CustomerPhone, "Customer phone");
         item.BookingDate = item.BookingDate.Date;
@@ -156,6 +165,7 @@ public sealed class BookingStore
 
     public void SetBookingStatus(int id, string status)
     {
+        RequireAdmin();
         if (!BookingRules.Statuses.Contains(status))
             throw new BookingException("Choose a booking status.");
         using var db = Open();
@@ -168,6 +178,12 @@ public sealed class BookingStore
         ValidateConflict(db, item, item.Room);
         db.SaveChanges();
         transaction.Commit();
+    }
+
+    private void RequireAdmin()
+    {
+        if (!IsAdmin)
+            throw new BookingException("This action requires an admin account.");
     }
 
     private static void ValidateConflict(AppDbContext db, Booking item, Room room)

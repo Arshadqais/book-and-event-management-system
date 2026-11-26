@@ -15,7 +15,7 @@
                 <TextBlock Text="Rooms" Style="{StaticResource Heading}"/>
             </DockPanel>
         </StackPanel>
-        <Border Grid.Row="1" Style="{StaticResource Card}">
+        <Border Grid.Row="1" Style="{StaticResource CatalogList}">
             <DockPanel>
                 <WrapPanel DockPanel.Dock="Top">
                     <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="148" Margin="0,0,7,8" AutomationProperties.Name="Search rooms" ToolTip="Search room number or name"/>
@@ -23,9 +23,9 @@
                     <ComboBox ItemsSource="{Binding AvailabilityFilters}" SelectedItem="{Binding AvailabilityFilter}" Width="124" AutomationProperties.Name="Room availability filter"/>
                 </WrapPanel>
                 <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <Button Content="New" Command="{Binding NewCommand}" Margin="0,0,7,5"/>
-                    <Button Content="Edit selected" Command="{Binding EditCommand}" Margin="0,0,7,5"/>
-                    <Button Content="Delete selected" Command="{Binding DeleteCommand}" Margin="0,0,7,5"/>
+                    <Button Visibility="{Binding IsAdmin, Converter={StaticResource BoolVisibility}}" Content="New" Command="{Binding NewCommand}" Margin="0,0,7,5"/>
+                    <Button Visibility="{Binding IsAdmin, Converter={StaticResource BoolVisibility}}" Content="Edit selected" Command="{Binding EditCommand}" Margin="0,0,7,5"/>
+                    <Button Visibility="{Binding IsAdmin, Converter={StaticResource BoolVisibility}}" Content="Delete selected" Command="{Binding DeleteCommand}" Margin="0,0,7,5"/>
                 </WrapPanel>
                 <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}">
                     <DataGrid.Columns>
@@ -39,7 +39,7 @@
                 </DataGrid>
             </DockPanel>
         </Border>
-        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}" Visibility="{Binding IsAdmin, Converter={StaticResource BoolVisibility}}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
                     <TextBlock Text="{Binding EditorTitle}" Style="{StaticResource PanelTitle}"/>

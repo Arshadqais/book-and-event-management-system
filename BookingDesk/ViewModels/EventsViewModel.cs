@@ -25,12 +25,14 @@ public sealed partial class EventsViewModel(BookingStore store, IUserDialogs dia
 
     protected override void Load() => Rows = Store.Events();
 
+    private bool CanManageSelection() => IsAdmin && HasSelection();
+
     private bool HasSelection() => Selected is not null;
 
     [RelayCommand]
     private void New() => Fill(new Event());
 
-    [RelayCommand(CanExecute = nameof(HasSelection))]
+    [RelayCommand(CanExecute = nameof(CanManageSelection))]
     private void Edit()
     {
         if (Selected is { } item)
@@ -44,7 +46,7 @@ public sealed partial class EventsViewModel(BookingStore store, IUserDialogs dia
             bookEvent(item);
     }
 
-    [RelayCommand(CanExecute = nameof(HasSelection))]
+    [RelayCommand(CanExecute = nameof(CanManageSelection))]
     private void Delete()
     {
         if (Selected is not { } item || !dialogs.Confirm($"Delete “{item.Title}”? Linked bookings will become standalone."))

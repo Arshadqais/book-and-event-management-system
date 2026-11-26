@@ -9,6 +9,8 @@ namespace BookingDesk.ViewModels;
 
 public abstract partial class PageViewModel(BookingStore store) : ObservableObject
 {
+    public bool IsAdmin => Store.IsAdmin;
+
     protected BookingStore Store { get; } = store;
 
     [ObservableProperty] private string notice = "";

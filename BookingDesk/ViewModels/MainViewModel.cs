@@ -11,8 +11,16 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private PageViewModel currentPage;
     [ObservableProperty] private string section = "Dashboard";
 
-    public MainViewModel(BookingStore store, IUserDialogs dialogs)
+    public string AccountLabel { get; }
+    private readonly Action signOut;
+
+    [RelayCommand]
+    private void SignOut() => signOut();
+
+    public MainViewModel(BookingStore store, IUserDialogs dialogs, UserSession session, Action signOut)
     {
+        this.signOut = signOut;
+        AccountLabel = $"{session.Username} · {session.Role}";
         var bookings = new BookingsViewModel(store);
         pages = new()
         {

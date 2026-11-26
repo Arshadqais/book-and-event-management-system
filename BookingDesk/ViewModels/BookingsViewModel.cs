@@ -80,7 +80,7 @@ public sealed partial class BookingsViewModel(BookingStore store) : PageViewMode
         EndTime = BookingRules.FormatTime(item.EndTime);
     }
 
-    private bool HasSelection() => Selected is not null;
+    private bool HasSelection() => IsAdmin && Selected is not null;
 
     [RelayCommand]
     private void ClearDate() => DateFilter = null;

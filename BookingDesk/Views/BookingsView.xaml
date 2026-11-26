@@ -24,10 +24,10 @@
                 </WrapPanel>
                 <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                     <Button Content="New" Command="{Binding NewCommand}" Margin="0,0,7,5"/>
-                    <Button Content="Edit selected" Command="{Binding EditCommand}" Margin="0,0,7,5"/>
-                    <Button Content="Confirm" Command="{Binding ChangeStatusCommand}" Margin="0,0,7,5" CommandParameter="Confirmed"/>
-                    <Button Content="Cancel" Command="{Binding ChangeStatusCommand}" Margin="0,0,7,5" CommandParameter="Cancelled"/>
-                    <Button Content="Complete" Command="{Binding ChangeStatusCommand}" Margin="0,0,7,5" CommandParameter="Completed"/>
+                    <Button Visibility="{Binding IsAdmin, Converter={StaticResource BoolVisibility}}" Content="Edit selected" Command="{Binding EditCommand}" Margin="0,0,7,5"/>
+                    <Button Visibility="{Binding IsAdmin, Converter={StaticResource BoolVisibility}}" Content="Confirm" Command="{Binding ChangeStatusCommand}" Margin="0,0,7,5" CommandParameter="Confirmed"/>
+                    <Button Visibility="{Binding IsAdmin, Converter={StaticResource BoolVisibility}}" Content="Cancel" Command="{Binding ChangeStatusCommand}" Margin="0,0,7,5" CommandParameter="Cancelled"/>
+                    <Button Visibility="{Binding IsAdmin, Converter={StaticResource BoolVisibility}}" Content="Complete" Command="{Binding ChangeStatusCommand}" Margin="0,0,7,5" CommandParameter="Completed"/>
                 </WrapPanel>
                 <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}">
                     <DataGrid.Columns>
@@ -85,7 +85,7 @@
                             </StackPanel>
                         </Grid>
                     </Grid>
-                    <StackPanel>
+                    <StackPanel Visibility="{Binding IsAdmin, Converter={StaticResource BoolVisibility}}">
                         <Label Content="Status" Style="{StaticResource FieldLabel}" Target="{Binding ElementName=Status}"/>
                         <ComboBox x:Name="Status" ItemsSource="{Binding Statuses}" SelectedItem="{Binding Status}"/>
                     </StackPanel>

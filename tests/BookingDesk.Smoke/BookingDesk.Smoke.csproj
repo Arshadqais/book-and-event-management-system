@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="../../BookingDesk/Models/*.cs" Link="Models/%(Filename)%(Extension)" />
     <Compile Include="../../BookingDesk/Data/*.cs" Link="Data/%(Filename)%(Extension)" />
+    <Compile Include="../../BookingDesk/Services/AccountStore.cs" Link="Services/AccountStore.cs" />
     <Compile Include="../../BookingDesk/Services/BookingRules.cs" Link="Services/BookingRules.cs" />
     <Compile Include="../../BookingDesk/Services/BookingStore.cs" Link="Services/BookingStore.cs" />
     <Compile Include="../../BookingDesk/Services/IUserDialogs.cs" Link="Services/IUserDialogs.cs" />

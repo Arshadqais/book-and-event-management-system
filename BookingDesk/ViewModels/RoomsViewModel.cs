@@ -49,7 +49,7 @@ public sealed partial class RoomsViewModel(BookingStore store, IUserDialogs dial
              room.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase))).ToList();
     }
 
-    private bool HasSelection() => Selected is not null;
+    private bool HasSelection() => IsAdmin && Selected is not null;
 
     [RelayCommand]
     private void New() => Fill(new Room());

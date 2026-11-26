@@ -14,7 +14,7 @@
             </DockPanel>
             <TextBlock Style="{StaticResource Notice}"/>
         </StackPanel>
-        <UniformGrid Grid.Row="1" Rows="1" Columns="5" Margin="0,0,0,12">
+        <UniformGrid Grid.Row="1" Rows="1" Margin="0,0,0,12">
             <Border Style="{StaticResource Card}" Margin="0,0,9,0" Padding="11,12">
                 <StackPanel>
                     <TextBlock Text="Total rooms" Foreground="{StaticResource Muted}" FontSize="12"/>
@@ -39,7 +39,7 @@
                     <TextBlock Text="{Binding ActiveBookings}" FontSize="24" FontWeight="SemiBold" Margin="0,4,0,0"/>
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,0,0" Padding="11,12">
+            <Border Style="{StaticResource Card}" Margin="0,0,0,0" Padding="11,12" Visibility="{Binding IsAdmin, Converter={StaticResource BoolVisibility}}">
                 <StackPanel>
                     <TextBlock Text="Total revenue" Foreground="{StaticResource Muted}" FontSize="12"/>
                     <TextBlock Text="{Binding TotalRevenue, StringFormat=N2}" FontSize="24" FontWeight="SemiBold" Margin="0,4,0,0"/>

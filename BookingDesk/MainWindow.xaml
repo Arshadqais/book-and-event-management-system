@@ -18,13 +18,19 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <Border Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
-            <StackPanel Margin="16,24">
-                <TextBlock Text="Booking Desk" FontSize="20" FontWeight="SemiBold" Margin="10,0,0,29" />
-                <Button Style="{StaticResource Navigation}" Content="_Dashboard" Command="{Binding NavigateCommand}" CommandParameter="Dashboard" />
-                <Button Style="{StaticResource Navigation}" Content="_Rooms" Command="{Binding NavigateCommand}" CommandParameter="Rooms" />
-                <Button Style="{StaticResource Navigation}" Content="_Events" Command="{Binding NavigateCommand}" CommandParameter="Events" />
-                <Button Style="{StaticResource Navigation}" Content="_Bookings" Command="{Binding NavigateCommand}" CommandParameter="Bookings" />
-            </StackPanel>
+            <DockPanel Margin="16,24">
+                <StackPanel DockPanel.Dock="Bottom">
+                    <TextBlock Text="{Binding AccountLabel}" Foreground="{StaticResource Muted}" Margin="10,0,0,8" />
+                    <Button Content="Sign out" Command="{Binding SignOutCommand}" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Booking Desk" FontSize="20" FontWeight="SemiBold" Margin="10,0,0,29" />
+                    <Button Style="{StaticResource Navigation}" Content="_Dashboard" Command="{Binding NavigateCommand}" CommandParameter="Dashboard" />
+                    <Button Style="{StaticResource Navigation}" Content="_Rooms" Command="{Binding NavigateCommand}" CommandParameter="Rooms" />
+                    <Button Style="{StaticResource Navigation}" Content="_Events" Command="{Binding NavigateCommand}" CommandParameter="Events" />
+                    <Button Style="{StaticResource Navigation}" Content="_Bookings" Command="{Binding NavigateCommand}" CommandParameter="Bookings" />
+                </StackPanel>
+            </DockPanel>
         </Border>
         <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" Margin="24,21"
                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />

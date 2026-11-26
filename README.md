@@ -35,3 +35,12 @@ To build a self-contained Windows x64 distribution, run the following command an
 ```powershell
 dotnet publish BookingDesk/BookingDesk.csproj -c Release -r win-x64 --self-contained true
 ```
+
+## Local sign-in
+
+On first launch, the person deploying Booking Desk sets distinct passwords for the built-in `admin` and `employee` accounts. Each password must be at least 12 characters. Keep the admin password private and share only the employee password with the employee.
+
+- **Admin** can manage rooms and events, create and edit bookings, change their status, and view revenue.
+- **Employee** can view rooms and events and create pending standalone or event-linked bookings. An admin can review those bookings and change their status.
+
+Use **Sign out** to switch accounts. Both app accounts share the bookings database when they use the same Windows profile. Separate Windows profiles and separate PCs have separate databases. Access to the SQLite file is governed by Windows file permissions.

@@ -7,11 +7,25 @@ var directory = Directory.CreateTempSubdirectory("booking-desk-");
 try
 {
     var path = Path.Combine(directory.FullName, "booking_system.db");
-    var store = new BookingStore(path);
+    var store = new BookingStore(path, UserRole.Admin);
     store.Initialize();
     store.Initialize();
     Check("First launch seeds exactly once", () => store.Rooms().Count == 4 &&
         store.Events().Count == 1 && store.Bookings().Count == 2);
+    var accounts = new AccountStore(path);
+    Check("Existing booking databases support first-time account setup", accounts.NeedsSetup);
+    const string adminPassword = "Test admin passphrase";
+    const string employeePassword = "Test employee passphrase";
+    accounts.SetUp(adminPassword, employeePassword);
+    var admin = accounts.SignIn(" ADMIN ", adminPassword) ?? throw new InvalidOperationException("Admin sign-in failed.");
+    var employee = accounts.SignIn("employee", employeePassword) ?? throw new InvalidOperationException("Employee sign-in failed.");
+    Check("Credentials map to separate roles and survive reopening", () => admin.Role == UserRole.Admin &&
+        employee.Role == UserRole.Employee && !new AccountStore(path).NeedsSetup());
+    Check("Incorrect credentials fail", () => accounts.SignIn("admin", employeePassword) is null);
+    Reject("Setup cannot replace existing accounts", () => accounts.SetUp(adminPassword, employeePassword), "already exist");
+    var employeeStore = new BookingStore(path, employee.Role);
+    Reject("Employees cannot change rooms", () => employeeStore.SaveRoom(new Room()), "requires an admin");
+    Reject("Employees cannot change events", () => employeeStore.SaveEvent(new Event()), "requires an admin");
     var room = new Room { RoomNumber = "smoke", Name = "Smoke test room", Type = "Meeting", Capacity = 10, HourlyRate = 75 };
     store.SaveRoom(room);
     Reject("Duplicate room number is case-insensitive", () => store.SaveRoom(new Room
@@ -25,10 +39,15 @@ try
         EndTime = TimeSpan.FromHours(end), CustomerName = "Test customer", CustomerPhone = "555-0100"
     };
 
+    var employeeBooking = Slot(20, 21);
+    employeeStore.SaveBooking(employeeBooking);
+    Check("Employees can create pending bookings", () => employeeBooking.Id > 0);
+    Reject("Employees cannot edit booked records", () => employeeStore.SaveBooking(employeeBooking), "Employees can create pending");
+    Reject("Employees cannot confirm bookings", () => employeeStore.SetBookingStatus(employeeBooking.Id, BookingRules.Confirmed), "requires an admin");
     var first = Slot(9, 10.5);
     store.SaveBooking(first);
     Check("Fractional hours calculate a stored amount", () => first.TotalAmount == 112.50m &&
-        new BookingStore(path).Bookings().Single(item => item.Id == first.Id).TotalAmount == 112.50m);
+        new BookingStore(path, UserRole.Admin).Bookings().Single(item => item.Id == first.Id).TotalAmount == 112.50m);
     Reject("Overlapping room slot is rejected", () => store.SaveBooking(Slot(10, 11)), "already has a booking");
     Reject("Invalid range is rejected", () => store.SaveBooking(Slot(12, 12)), "time range");
     var adjacent = Slot(10, 11);
@@ -58,7 +77,7 @@ try
         EventDate = date, ExpectedGuests = 5, StartTime = TimeSpan.FromHours(13), EndTime = TimeSpan.FromHours(14)
     };
     store.SaveEvent(item);
-    var main = new MainViewModel(store, new TestDialogs());
+    var main = new MainViewModel(store, new TestDialogs(), admin, () => { });
     main.NavigateCommand.Execute("Events");
     var events = (EventsViewModel)main.CurrentPage;
     events.Selected = events.Rows.Single(entry => entry.Id == item.Id);
@@ -84,7 +103,7 @@ try
         gate.SignalAndWait();
         try
         {
-            new BookingStore(path).SaveBooking(Slot(16, 17));
+            new BookingStore(path, UserRole.Admin).SaveBooking(Slot(16, 17));
             return true;
         }
         catch (BookingException error) when (error.Message.Contains("already has a booking", StringComparison.Ordinal))
